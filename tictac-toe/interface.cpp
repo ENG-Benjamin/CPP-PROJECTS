@@ -1,4 +1,4 @@
-#include "interface.h"
+#include "game.h"
 
 void displayBoard(char board[3][3]) {
     std::cout << "   ┌───┬───┬───\n";
