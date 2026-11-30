@@ -1,4 +1,7 @@
+<<<<<<< HEAD
 #include<iostream>
+=======
+>>>>>>> a10ae85f800bc2ad1982a1129930e509d8e9dbaf
 #include "game.h"
 
 void displayBoard(char board[3][3]) {
