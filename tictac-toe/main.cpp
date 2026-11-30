@@ -1,6 +1,7 @@
 #include <iostream>
 #include "game.h"
-#include "interface.h"   // displayBoard and showIntro
+#include "game.h"
+// UI functions (displayBoard, showIntro) are now declared in game.h
 using namespace std;
 
 int main() {

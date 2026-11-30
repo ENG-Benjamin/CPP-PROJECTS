@@ -13,4 +13,8 @@ bool askRestart();
 // Check if there is a winner
 bool checkWinner(char board[3][3]);
 
+// UI functions
+void displayBoard(char board[3][3]);
+void showIntro();
+
 #endif // GAME_H
