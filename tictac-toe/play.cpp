@@ -1,3 +1,5 @@
+#include<iostream>
+#include<interface.h>
 bool play(char board[3][3], char player, int &moves) {
     int choice;
 
