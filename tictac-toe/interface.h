@@ -1,24 +1,21 @@
 #ifndef INTERFACE_H
 #define INTERFACE_H
 
-    using namespace std;
+#include <iostream>
+using namespace std;
 
-class Interface
-{ 
-public:
-
-void displayBoard(char board[3][3]) {
-    cout << "   ┌───┬───┬───┐\n";
-    for (int i = 0; i < 3; i++) {
-        cout << "  "<< " │ " << board[i][0] << " │ " << board[i][1] << " │ " << board[i][2] << " │\n";
-        if (i < 2) {
-            cout << "   ├───┼───┼───┤\n";
-        }
+// Display the current board state
+inline void displayBoard(char board[3][3]) {
+    cout << "   ┌───┬───┬───\n";
+    for (int i = 0; i < 3; ++i) {
+        cout << "  " << " │ " << board[i][0] << " │ " << board[i][1] << " │ " << board[i][2] << " │\n";
+        if (i < 2) cout << "   ├───┼───┼───\n";
     }
-    cout << "   └───┴───┴───┘\n\n";
+    cout << "   └───┴───┴───\n\n";
 }
 
-void showIntro() {
+// Show the introductory banner
+inline void showIntro() {
     cout << R"(
   ╔═══════════════════════════════════════════════════════╗
   ║                                                       ║
@@ -40,8 +37,6 @@ void showIntro() {
   ║   How to play: Enter (1-9).                           ║
   ╚═══════════════════════════════════════════════════════╝
 )" << "\n";
-}};
+}
 
-    #endif // INTERFACE_H
-
-};
+#endif // INTERFACE_H

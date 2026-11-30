@@ -1,5 +1,6 @@
 #include <iostream>
-#include <interface.h>   // displayBoard and showIntro
+#include "game.h"
+#include "interface.h"   // displayBoard and showIntro
 using namespace std;
 
 int main() {
@@ -24,7 +25,7 @@ int main() {
             }
         }
 
-        again = Askrestart();
+        again = askRestart();
     }
 
     cout << "Thanks for playing!\n";

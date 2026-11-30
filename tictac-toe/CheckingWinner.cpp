@@ -1,5 +1,5 @@
 
-bool CheckWinner(char board[3][3]) {
+bool checkWinner(char board[3][3]) {
 
     // Checking rows
     for(int i = 0; i < 3; i++) {
