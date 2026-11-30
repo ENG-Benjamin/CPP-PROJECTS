@@ -1,3 +1,4 @@
+#include<iostream>
 // Asks the players if they want another round.
 bool askRestart() {
     char answer;
