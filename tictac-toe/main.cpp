@@ -1,5 +1,5 @@
 #include <iostream>
-#include "interface.h"   // displayBoard and showIntro
+#include <interface.h>   // displayBoard and showIntro
 using namespace std;
 
 int main() {
