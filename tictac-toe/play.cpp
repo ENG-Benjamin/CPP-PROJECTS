@@ -29,7 +29,7 @@ bool play(char board[3][3], char player, int &moves) {
         break;
     }
 
-    printBoard(board);
+    displayBoard(board);
 
     // Win check first: the 9th move can still be a winning move
     if (moves >= 5 && checkWinner(board)) {
