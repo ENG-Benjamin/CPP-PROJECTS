@@ -2,12 +2,12 @@
 #include "game.h"
 
 void displayBoard(char board[3][3]) {
-    std::cout << "   ┌───┬───┬───\n";
+    std::cout << "   ┌───┬───┬───┐\n";
     for (int i = 0; i < 3; ++i) {
         std::cout << "  " << " │ " << board[i][0] << " │ " << board[i][1] << " │ " << board[i][2] << " │\n";
-        if (i < 2) std::cout << "   ├───┼───┼───\n";
+        if (i < 2) std::cout << "   ├───┼───┼───┤\n";
     }
-    std::cout << "   └───┴───┴───\n\n";
+    std::cout << "   └───┴───┴───┘\n\n";
 }
 
 void showIntro() {
