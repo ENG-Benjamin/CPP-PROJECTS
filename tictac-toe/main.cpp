@@ -1,0 +1,32 @@
+#include <iostream>
+#include "interface.h"   // displayBoard and showIntro
+using namespace std;
+
+int main() {
+    char board[3][3];
+    bool again = true;
+
+    showIntro();                  // title/heading, shown once at the start
+
+    while (again) {
+        resetBoard(board);        // board back to 1-9
+        int moves = 0;            // new game, so the count starts at 0
+        char currentPlayer = 'X';
+        bool gameOver = false;
+
+        displayBoard(board);
+
+        while (!gameOver) {
+            gameOver = play(board, currentPlayer, moves);
+
+            if (!gameOver) {
+                currentPlayer = (currentPlayer == 'X') ? 'O' : 'X';
+            }
+        }
+
+        again = Askrestart();
+    }
+
+    cout << "Thanks for playing!\n";
+    return 0;
+}

@@ -32,7 +32,7 @@ bool play(char board[3][3], char player, int &moves) {
     printBoard(board);
 
     // Win check first: the 9th move can still be a winning move
-    if (moves >= 5 && checkWinner(board, player)) {
+    if (moves >= 5 && checkWinner(board)) {
         cout << "Player " << player << " wins!\n";
         return true;   // game over
     }
