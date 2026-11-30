@@ -36,8 +36,8 @@ void showIntro() {
   ║                                                       ║
   ╠═══════════════════════════════════════════════════════╣
   ║   Player 1: [X]           vs.           Player 2: [O] ║
-  ║   Goal: Get 3 aligned to win!                        ║
-  ║   How to play: Enter (1-9).      ║
+  ║   Goal: Get 3 aligned to win!                         ║
+  ║   How to play: Enter (1-9).                           ║
   ╚═══════════════════════════════════════════════════════╝
 )" << "\n";
 }
