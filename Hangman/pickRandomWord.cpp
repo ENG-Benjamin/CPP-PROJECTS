@@ -1,7 +1,9 @@
- #include<iostream>
- using namespace std;
- string pickRandomWord() {
+#include <iostream>
+#include <cstdlib>
+#include "Hangman.h"
+using namespace std;
 
+WordEntry pickRandomWord() {
     string technology[] = {
         "motherboard", "powercontroller", "software", "internet", "processing unit"
     };
@@ -26,26 +28,19 @@
         "Technology", "Animals", "Countries", "Food", "Sports"
     };
 
-    // Randomly select a category
     int categoryIndex = rand() % 5;
-
-    // Display the selected category
-    cout << "\nCategory: " << categories[categoryIndex] << endl;
-
-    // Randomly select a word from that category
     int wordIndex = rand() % 5;
 
-    switch(categoryIndex) {
+    WordEntry entry;
+    entry.category = categories[categoryIndex];
 
-        case 0: return technology[wordIndex];
-        case 1: return animals[wordIndex];
-        case 2: return countries[wordIndex];
-        case 3: return food[wordIndex];
-        case 4: return sports[wordIndex];
+    switch (categoryIndex) {
+        case 0: entry.word = technology[wordIndex]; break;
+        case 1: entry.word = animals[wordIndex]; break;
+        case 2: entry.word = countries[wordIndex]; break;
+        case 3: entry.word = food[wordIndex]; break;
+        case 4: entry.word = sports[wordIndex]; break;
     }
 
-    return "";
+    return entry;
 }
-
-
-

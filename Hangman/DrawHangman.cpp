@@ -1,4 +1,5 @@
 #include <iostream>
+#include "Hangman.h"
 using namespace std;
 
 void drawHangman(int wrong) {

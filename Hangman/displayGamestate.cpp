@@ -1,27 +1,55 @@
 #include <iostream>
+#include <vector>
+#include <cctype>
+#include "Hangman.h"
 using namespace std;
 
-void DisplayGameState(const string& word,
-                      const set<char>& correctLetters,
-                      const set<char>& wrongLetters) {
-    int wrong = (int)wrongLetters.size();
+void displayGameState(const WordEntry& entry,
+                      const vector<char>& guessedLetters,
+                      int wrongGuesses,
+                      int maxWrong) {
+    drawHangman(wrongGuesses);
 
-    drawHangman(wrong);
-
+    cout << "Category: " << entry.category << "\n";
     cout << "Word:  ";
-    for (char c : word) {
-        if (correctLetters.count(c))
+
+    for (char c : entry.word) {
+        if (!isalpha(c)) {
             cout << c << ' ';
-        else
+            continue;
+        }
+
+        bool guessed = false;
+        for (char g : guessedLetters) {
+            if (toupper(g) == toupper(c)) {
+                guessed = true;
+                break;
+            }
+        }
+
+        if (guessed) {
+            cout << (char)toupper(c) << ' ';
+        } else {
             cout << "_ ";
+        }
     }
     cout << "\n";
 
     cout << "Wrong: ";
-    for (char c : wrongLetters) {
-        cout << c << ' ';
+    for (char g : guessedLetters) {
+        bool inWord = false;
+        for (char c : entry.word) {
+            if (toupper(g) == toupper(c)) {
+                inWord = true;
+                break;
+            }
+        }
+
+        if (!inWord) {
+            cout << g << ' ';
+        }
     }
     cout << "\n";
 
-    cout << "Guesses left: " << (MAX_WRONG - wrong) << "\n";
+    cout << "Guesses left: " << (maxWrong - wrongGuesses) << "\n";
 }
