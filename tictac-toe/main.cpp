@@ -1,10 +1,13 @@
 #include <iostream>
 #include "game.h"
-#include "game.h"
+#ifdef _WIN32
+#include <windows.h>
+#endif
 // UI functions (displayBoard, showIntro) are now declared in game.h
 using namespace std;
 
 int main() {
+    SetConsoleOutputCP(CP_UTF8);
     char board[3][3];
     bool again = true;
 
