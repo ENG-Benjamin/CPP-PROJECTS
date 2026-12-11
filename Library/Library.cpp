@@ -91,6 +91,10 @@ const vector<Book>& Library::getBooks() const {
     return books;
 }
 
+const vector<Patron>& Library::getPatrons() const {
+    return patrons;
+}
+
 void Library::listBooks() const {
     if (books.empty()) {
         cout << "No books in library.\n";

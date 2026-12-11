@@ -23,6 +23,7 @@ public:
 
     vector<string> patronsWithFees() const;
     const vector<Book>& getBooks() const;
+    const vector<Patron>& getPatrons() const;
     void listBooks() const;
     void listPatrons() const;
     void listTransactions() const;

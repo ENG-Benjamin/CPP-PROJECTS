@@ -17,7 +17,8 @@ Key getInstantKey() {
             case 80: return K_DOWN;
         }
     }
-    if (ch == 13 || ch == 32) return K_SELECT;
+    if (ch == 13) return K_SELECT;
+    if (ch == 32) return K_SPACE;
     if (ch == 'q' || ch == 'Q') return K_QUIT;
     return K_NONE;
 #else
@@ -42,8 +43,10 @@ Key getInstantKey() {
             } else {
                 res = K_QUIT;
             }
-        } else if (ch == '\n' || ch == '\r' || ch == ' ') {
+        } else if (ch == '\n' || ch == '\r') {
             res = K_SELECT;
+        } else if (ch == ' ') {
+            res = K_SPACE;
         } else if (ch == 'q' || ch == 'Q') {
             res = K_QUIT;
         }

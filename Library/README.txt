@@ -8,8 +8,8 @@ FILES
 - Transaction.h / Transaction.cpp : Transaction class, Activity enum, Date struct
 - Library.h / Library.cpp         : Library class (books, patrons, transactions)
 - colors.h                        : ANSI terminal color definitions
-- input.h / input.cpp             : Cross-platform arrow-key & Enter/Space input
-- ui.h / ui.cpp                   : Colored arrow-navigated menu & book dropdown list
+- input.h / input.cpp             : Cross-platform arrow-key, Space, Enter & Q/Esc input
+- ui.h / ui.cpp                   : Colored menu, multi-select checklist, & book dropdown
 - main.cpp                        : Application entry point with sample data
 - Makefile                        : Build automation rules
 
@@ -35,5 +35,8 @@ HOW TO BUILD AND RUN
 CONTROLS
 --------
 - Up / Down Arrows : Move selection
-- Enter / Space    : Select menu item / toggle book details dropdown
+- Space            : Toggle checkboxes in multi-select (Check Out / Return)
+- Enter            : Select menu item / confirm / toggle book details dropdown
 - Q / Esc          : Back / Exit
+- Text Prompts     : Type 'back' at any prompt to cancel and return to the menu
+- Date Format      : DD MM YYYY (e.g. 11 12 2026)
