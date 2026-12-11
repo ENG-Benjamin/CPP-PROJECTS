@@ -1,6 +1,6 @@
 #include "Library.h"
 
-Patron::Patron() {}
+Patron::Patron() : fees(0) {}
 
 Patron::Patron(string n, string card, int f) : name(n), cardNumber(card), fees(f) {}
 

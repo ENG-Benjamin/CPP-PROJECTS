@@ -75,11 +75,20 @@ class Library {
     vector<Patron> patrons;
     vector<Transaction> transactions;
 
+    int findBook(const string& isbn) const;
+    int findPatron(const string& cardNumber) const;
+
 public:
     void addBook(Book b);
     void addPatron(Patron p);
     void checkOut(Book b, Patron p, Date d);
+    void checkIn(Book b, Patron p, Date d);
+    bool setPatronFees(const string& cardNumber, int fees);
+
     vector<string> patronsWithFees() const;
+    void listBooks() const;
+    void listPatrons() const;
+    void listTransactions() const;
 };
 
 #endif
