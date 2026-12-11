@@ -1,43 +1,6 @@
 #include "Library.h"
 #include "colors.h"
 #include "ui.h"
-#include <sstream>
-
-// Reads a line; returns false if the user types "back"
-static bool readLineOrBack(const string& prompt, string& out) {
-    cout << prompt;
-    getline(cin, out);
-    if (out == "back" || out == "BACK" || out == "Back") return false;
-    return true;
-}
-
-// Reads an integer; returns false if the user types "back"
-static bool readIntOrBack(const string& prompt, int& out) {
-    while (true) {
-        string line;
-        if (!readLineOrBack(prompt, line)) return false;
-        stringstream ss(line);
-        if (ss >> out && ss.eof()) return true;
-        cout << RED << "Invalid number. Try again (or type 'back'):\n" << RST;
-    }
-}
-
-// Reads a date in DD MM YYYY format with clear instructions and validation; returns false on "back"
-static bool readDateOrBack(Date& d) {
-    cout << YELLOW << "Date format: DD MM YYYY (day month year separated by spaces, e.g. 11 12 2026)\n" << RST;
-    while (true) {
-        string line;
-        if (!readLineOrBack("Enter date (DD MM YYYY) or 'back': ", line)) return false;
-
-        stringstream ss(line);
-        if (ss >> d.day >> d.month >> d.year && ss.eof()) {
-            if (d.day >= 1 && d.day <= 31 && d.month >= 1 && d.month <= 12 && d.year >= 1900 && d.year <= 2100) {
-                return true;
-            }
-        }
-        cout << RED << "Invalid date! Use DD MM YYYY (e.g. 11 12 2026), or type 'back'.\n" << RST;
-    }
-}
 
 // Lets the user pick a patron using arrows; returns patron index, NAV_PREV, or NAV_QUIT
 static int pickPatron(const Library& lib, const string& title) {
@@ -93,14 +56,29 @@ int main() {
             lib.listPatrons();
             if (!pausePrevQuit()) break;
         } else if (choice == 2) {
-            cout << CYAN << BOLD << "=== ADD BOOK ===\n" << RST;
-            cout << DIM << "(Type 'back' at any prompt to return)\n\n" << RST;
             string isbn, title, author;
-            int year;
-            if (!readLineOrBack("ISBN: ", isbn)) continue;
-            if (!readLineOrBack("Title: ", title)) continue;
-            if (!readLineOrBack("Author: ", author)) continue;
-            if (!readIntOrBack("Copyright year (e.g. 1994): ", year)) continue;
+            int year = 0;
+            bool quitProg = false;
+            vector<string> summary;
+
+            if (!promptText("ADD BOOK", summary, "ISBN:", isbn, quitProg)) {
+                if (quitProg) break; else continue;
+            }
+            summary.push_back("ISBN   : " + isbn);
+
+            if (!promptText("ADD BOOK", summary, "Title:", title, quitProg)) {
+                if (quitProg) break; else continue;
+            }
+            summary.push_back("Title  : " + title);
+
+            if (!promptText("ADD BOOK", summary, "Author:", author, quitProg)) {
+                if (quitProg) break; else continue;
+            }
+            summary.push_back("Author : " + author);
+
+            if (!promptInt("ADD BOOK", summary, "Copyright Year:", year, quitProg, "Example: 1994")) {
+                if (quitProg) break; else continue;
+            }
 
             vector<string> genres = {"Fiction", "Nonfiction", "Periodical", "Biography", "Children"};
             int g = showMenu("SELECT GENRE", genres, true);
@@ -112,14 +90,26 @@ int main() {
             cout << GREEN << "Book added.\n" << RST;
             if (!pausePrevQuit()) break;
         } else if (choice == 3) {
-            cout << CYAN << BOLD << "=== ADD PATRON ===\n" << RST;
-            cout << DIM << "(Type 'back' at any prompt to return)\n\n" << RST;
             string name, card;
-            int fees;
-            if (!readLineOrBack("Name: ", name)) continue;
-            if (!readLineOrBack("Card number: ", card)) continue;
-            if (!readIntOrBack("Initial fees (0 if none): ", fees)) continue;
+            int fees = 0;
+            bool quitProg = false;
+            vector<string> summary;
 
+            if (!promptText("ADD PATRON", summary, "Name:", name, quitProg)) {
+                if (quitProg) break; else continue;
+            }
+            summary.push_back("Name : " + name);
+
+            if (!promptText("ADD PATRON", summary, "Card Number:", card, quitProg)) {
+                if (quitProg) break; else continue;
+            }
+            summary.push_back("Card : " + card);
+
+            if (!promptInt("ADD PATRON", summary, "Initial Fees:", fees, quitProg, "Enter 0 if no fees")) {
+                if (quitProg) break; else continue;
+            }
+
+            cls();
             lib.addPatron(Patron(name, card, fees));
             cout << GREEN << "Patron added.\n" << RST;
             if (!pausePrevQuit()) break;
@@ -149,12 +139,18 @@ int main() {
             if (quitProg) break;
             if (picks.empty()) continue;
 
-            cls();
-            cout << CYAN << BOLD << "=== CHECK OUT BOOK(S) ===\n\n" << RST;
-            Date d;
-            if (!readDateOrBack(d)) continue;
-
             Patron chosenPatron = lib.getPatrons()[pIdx];
+            vector<string> summary = {
+                "Patron : " + chosenPatron.getName(),
+                "Books  : " + to_string(picks.size()) + " selected"
+            };
+            Date d;
+            if (!promptDate("CHECK OUT BOOK(S)", summary, d, quitProg)) {
+                if (quitProg) break; else continue;
+            }
+
+            cls();
+            cout << CYAN << BOLD << "=== CHECK OUT RESULT ===\n\n" << RST;
             for (int i = 0; i < (int)picks.size(); i++) {
                 lib.checkOut(availBooks[picks[i]], chosenPatron, d);
             }
@@ -185,12 +181,18 @@ int main() {
             if (quitProg) break;
             if (picks.empty()) continue;
 
-            cls();
-            cout << CYAN << BOLD << "=== RETURN BOOK(S) ===\n\n" << RST;
-            Date d;
-            if (!readDateOrBack(d)) continue;
-
             Patron chosenPatron = lib.getPatrons()[pIdx];
+            vector<string> summary = {
+                "Patron : " + chosenPatron.getName(),
+                "Books  : " + to_string(picks.size()) + " selected"
+            };
+            Date d;
+            if (!promptDate("RETURN BOOK(S)", summary, d, quitProg)) {
+                if (quitProg) break; else continue;
+            }
+
+            cls();
+            cout << CYAN << BOLD << "=== RETURN RESULT ===\n\n" << RST;
             for (int i = 0; i < (int)picks.size(); i++) {
                 lib.checkIn(outBooks[picks[i]], chosenPatron, d);
             }
@@ -200,13 +202,18 @@ int main() {
             if (pIdx == NAV_QUIT) break;
             if (pIdx == NAV_PREV) continue;
 
-            cls();
             Patron p = lib.getPatrons()[pIdx];
-            cout << CYAN << BOLD << "=== UPDATE FEES: " << p.getName() << " ===\n" << RST;
-            cout << "Current fees: " << p.getFees() << "\n";
-            int fees;
-            if (!readIntOrBack("New fees (or 'back'): ", fees)) continue;
+            vector<string> summary = {
+                "Patron       : " + p.getName(),
+                "Current Fees : " + to_string(p.getFees())
+            };
+            int fees = 0;
+            bool quitProg = false;
+            if (!promptInt("UPDATE PATRON FEES", summary, "New Fees:", fees, quitProg)) {
+                if (quitProg) break; else continue;
+            }
 
+            cls();
             if (lib.setPatronFees(p.getCardNumber(), fees))
                 cout << GREEN << "Fees updated.\n" << RST;
             else

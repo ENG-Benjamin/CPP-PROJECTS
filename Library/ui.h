@@ -26,4 +26,20 @@ bool browseBooks(const Library& lib);
 // Returns true for PREVIOUS, false for QUIT.
 bool pausePrevQuit();
 
+// Interactive text input with [ PREVIOUS ] and [ QUIT ] buttons at the bottom.
+// Press Down arrow anytime to jump to [ PREVIOUS ] / [ QUIT ].
+// Returns true if submitted, false if cancelled (sets quitProgram=true on QUIT).
+bool promptText(const string& title, const vector<string>& summaryLines,
+                const string& label, string& out, bool& quitProgram,
+                const string& hint = "");
+
+// Interactive integer input with [ PREVIOUS ] and [ QUIT ] buttons at the bottom.
+bool promptInt(const string& title, const vector<string>& summaryLines,
+               const string& label, int& out, bool& quitProgram,
+               const string& hint = "");
+
+// Interactive date input (DD MM YYYY) with [ PREVIOUS ] and [ QUIT ] buttons at the bottom.
+bool promptDate(const string& title, const vector<string>& summaryLines,
+                Date& out, bool& quitProgram);
+
 #endif // UI_H

@@ -2,6 +2,7 @@
 #include "colors.h"
 #include "input.h"
 #include <iostream>
+#include <sstream>
 
 static string genreName(Genre g) {
     string names[] = {"Fiction", "Nonfiction", "Periodical", "Biography", "Children"};
@@ -24,7 +25,7 @@ int showMenu(const string& title, const vector<string>& items, bool showPrevQuit
     int idx = 0;
     int n = (int)items.size();
     int totalRows = showPrevQuit ? (n + 1) : n;
-    int bottomBtn = 0; // 0 = PREVIOUS, 1 = QUIT
+    int bottomBtn = 0;
 
     while (true) {
         cls();
@@ -72,8 +73,8 @@ vector<int> selectMultiple(const string& title, const vector<string>& items, boo
     int n = (int)items.size();
     vector<bool> checked(n, false);
     int idx = 0;
-    int totalRows = n + 2; // items + Confirm row + Prev/Quit row
-    int bottomBtn = 0;     // 0 = PREVIOUS, 1 = QUIT
+    int totalRows = n + 2;
+    int bottomBtn = 0;
 
     while (true) {
         cls();
@@ -137,8 +138,8 @@ bool browseBooks(const Library& lib) {
     int idx = 0;
     int expanded = -1;
     int n = (int)books.size();
-    int totalRows = n + 1; // books + Prev/Quit bottom bar
-    int bottomBtn = 0;     // 0 = PREVIOUS, 1 = QUIT
+    int totalRows = n + 1;
+    int bottomBtn = 0;
 
     while (true) {
         cls();
@@ -190,7 +191,7 @@ bool browseBooks(const Library& lib) {
 }
 
 bool pausePrevQuit() {
-    int btn = 0; // 0 = PREVIOUS, 1 = QUIT
+    int btn = 0;
     cout << "\n";
     while (true) {
         cout << "\r";
@@ -210,5 +211,108 @@ bool pausePrevQuit() {
         } else {
             cout << "\033[1A\r";
         }
+    }
+}
+
+bool promptText(const string& title, const vector<string>& summaryLines,
+                const string& label, string& out, bool& quitProgram,
+                const string& hint) {
+    quitProgram = false;
+    string buf;
+    string err;
+    bool focusBottom = false;
+    int bottomBtn = 0; // 0 = PREVIOUS, 1 = QUIT
+
+    while (true) {
+        cls();
+        cout << CYAN << BOLD << "  === " << title << " ===\n\n" << RST;
+        for (int i = 0; i < (int)summaryLines.size(); i++) {
+            cout << DIM << "  " << summaryLines[i] << RST << "\n";
+        }
+        if (!summaryLines.empty()) cout << "\n";
+        if (!hint.empty()) cout << YELLOW << "  " << hint << RST << "\n\n";
+
+        cout << "  " << BOLD << label << RST << " ";
+        if (!focusBottom) {
+            cout << BG_CYAN << " " << buf << "_ " << RST << "\n";
+        } else {
+            cout << buf << "\n";
+        }
+
+        if (!err.empty()) {
+            cout << "\n  " << RED << err << RST << "\n";
+        }
+
+        cout << "\n";
+        drawPrevQuitButtons(focusBottom ? bottomBtn : -1);
+        cout << DIM << "\n  Type text + Enter | Down Arrow: [ PREVIOUS ] / [ QUIT ] | Esc: Quit\n" << RST << flush;
+
+        char ch = 0;
+        Key k = getInput(ch);
+
+        if (k == K_QUIT) {
+            quitProgram = true;
+            return false;
+        }
+        if (!focusBottom) {
+            if (k == K_DOWN) {
+                focusBottom = true;
+            } else if (k == K_BACKSPACE) {
+                if (!buf.empty()) buf.pop_back();
+                err = "";
+            } else if (k == K_CHAR || k == K_SPACE) {
+                buf += ch;
+                err = "";
+            } else if (k == K_SELECT) {
+                if (buf.empty()) {
+                    err = "Value cannot be empty (press Down for Previous/Quit).";
+                } else {
+                    out = buf;
+                    return true;
+                }
+            }
+        } else {
+            if (k == K_UP) {
+                focusBottom = false;
+            } else if (k == K_LEFT || k == K_RIGHT) {
+                bottomBtn = 1 - bottomBtn;
+            } else if (k == K_SELECT || k == K_SPACE) {
+                if (bottomBtn == 1) quitProgram = true;
+                return false;
+            }
+        }
+    }
+}
+
+bool promptInt(const string& title, const vector<string>& summaryLines,
+               const string& label, int& out, bool& quitProgram,
+               const string& hint) {
+    string extraHint = hint;
+    while (true) {
+        string raw;
+        if (!promptText(title, summaryLines, label, raw, quitProgram, extraHint))
+            return false;
+        stringstream ss(raw);
+        if (ss >> out && ss.eof()) return true;
+        extraHint = "Invalid number! Please enter digits only (or press Down for Previous/Quit).";
+    }
+}
+
+bool promptDate(const string& title, const vector<string>& summaryLines,
+                Date& out, bool& quitProgram) {
+    string hint = "Date format: DD MM YYYY (day month year separated by spaces, e.g. 11 12 2026)";
+    while (true) {
+        string raw;
+        if (!promptText(title, summaryLines, "Date (DD MM YYYY):", raw, quitProgram, hint))
+            return false;
+        stringstream ss(raw);
+        if (ss >> out.day >> out.month >> out.year && ss.eof()) {
+            if (out.day >= 1 && out.day <= 31 &&
+                out.month >= 1 && out.month <= 12 &&
+                out.year >= 1900 && out.year <= 2100) {
+                return true;
+            }
+        }
+        hint = "Invalid date! Use DD MM YYYY (e.g. 11 12 2026), or press Down for Previous/Quit.";
     }
 }
