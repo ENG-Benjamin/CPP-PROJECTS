@@ -1,14 +1,10 @@
 #include <iostream>
 #include <fstream>
 #include <string>
-#include <cstdlib>
-#include <ctime>
 #include <dirent.h>
 using namespace std;
 
 int main() {
-    srand(static_cast<unsigned>(time(nullptr)));
-
     const string emojis[5] = {"😂", "🤡", "💀", "🔥", "💩"};
     const string header = "[EMOJI-BOMB]\n";
     const string footerMarker = "\n-----\n";
@@ -18,6 +14,8 @@ int main() {
         cout << "Cannot open current directory.\n";
         return 1;
     }
+
+    int seq = 0; // Cycles through emojis in sequence: 😂 -> 🤡 -> 💀 -> 🔥 -> 💩
 
     struct dirent* entry;
     while ((entry = readdir(dir)) != nullptr) {
@@ -33,22 +31,43 @@ int main() {
         string content((istreambuf_iterator<char>(in)), istreambuf_iterator<char>());
         in.close();
 
-        // Strip previous [EMOJI-BOMB] header and footer if already bombed
-        if (content.find(header) == 0)
+        // Strip previous [EMOJI-BOMB] header (and any extra leading newlines) and footer
+        if (content.find(header) == 0) {
             content = content.substr(header.size());
+            while (!content.empty() && content[0] == '\n')
+                content.erase(0, 1);
+        }
 
         size_t footerPos = content.find(footerMarker);
         if (footerPos != string::npos)
             content = content.substr(0, footerPos);
 
-        // Add a random emoji right before every space (keeping the space so re-runs stack more)
+        // Scan content:
+        // 1. If an emoji is found, keep it and add the next emoji in sequence around it
+        // 2. If a space is found, add the next emoji in sequence before the space
         string bombed;
-        for (char c : content) {
-            if (c == ' ') {
-                bombed += emojis[rand() % 5];
+        for (size_t i = 0; i < content.size(); ) {
+            string matched;
+            for (const string& e : emojis) {
+                if (content.compare(i, e.size(), e) == 0) {
+                    matched = e;
+                    break;
+                }
+            }
+
+            if (!matched.empty()) {
+                bombed += matched;
+                bombed += emojis[seq];
+                seq = (seq + 1) % 5;
+                i += matched.size();
+            } else if (content[i] == ' ') {
+                bombed += emojis[seq];
+                seq = (seq + 1) % 5;
                 bombed += ' ';
+                i++;
             } else {
-                bombed += c;
+                bombed += content[i];
+                i++;
             }
         }
 
