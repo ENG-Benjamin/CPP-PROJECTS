@@ -93,19 +93,44 @@ static bool showHelp() {
     }
 }
 
-// Lets each player pick a unique color using arrows, with [ BACK ] and [ QUIT ]
+// Lets each player pick a unique color using arrows (each option shown in its own color), with [ BACK ] and [ QUIT ]
 static int pickColor(const string& label, int taken = -1) {
-    vector<string> names;
     vector<int> indices;
     for (int i = 0; i < NUM_COLORS; i++) {
-        if (i == taken) continue;
-        names.push_back(CNAME[i]);
-        indices.push_back(i);
+        if (i != taken) indices.push_back(i);
     }
 
-    int res = showMenu("CHOOSE COLOR FOR " + label, names, true);
-    if (res < 0) return res; // NAV_BACK or NAV_QUIT
-    return indices[res];
+    int idx = 0;
+    int n = (int)indices.size();
+    int totalRows = n + 1; // colors + [ BACK ] [ QUIT ] row
+    int bottomBtn = 0;
+
+    while (true) {
+        clearScreen();
+        cout << BOLD << FG[0] << "=== CHOOSE COLOR FOR " << label << " ===\n\n" << RST;
+        for (int i = 0; i < n; i++) {
+            int c = indices[i];
+            if (i == idx) {
+                cout << "  " << BG[c] << BOLD << " > " << CNAME[c] << " " << RST << "\n";
+            } else {
+                cout << "    " << FG[c] << CNAME[c] << RST << "\n";
+            }
+        }
+        cout << "\n";
+        drawBackQuit(idx == n ? bottomBtn : -1);
+        cout << DIM << "\n Up/Down/Left/Right: Switch | Enter/Space: Confirm | Q: Quit\n" << RST << flush;
+
+        Key k = getInstantKey();
+        if (k == K_QUIT) return NAV_QUIT;
+        if (k == K_UP)        idx = (idx - 1 + totalRows) % totalRows;
+        else if (k == K_DOWN) idx = (idx + 1) % totalRows;
+        else if (idx == n && (k == K_LEFT || k == K_RIGHT)) {
+            bottomBtn = 1 - bottomBtn;
+        } else if (k == K_SELECT) {
+            if (idx == n) return (bottomBtn == 0) ? NAV_BACK : NAV_QUIT;
+            return indices[idx];
+        }
+    }
 }
 
 // Returns number of rounds (>0), NAV_BACK, or NAV_QUIT
