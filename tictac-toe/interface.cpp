@@ -1,25 +1,17 @@
-#ifndef INTERFACE_H
-#define INTERFACE_H
-
-    using namespace std;
-
-class Interface
-{ 
-public:
+#include <iostream>
+#include "game.h"
 
 void displayBoard(char board[3][3]) {
-    cout << "   ┌───┬───┬───┐\n";
-    for (int i = 0; i < 3; i++) {
-        cout << "  "<< " │ " << board[i][0] << " │ " << board[i][1] << " │ " << board[i][2] << " │\n";
-        if (i < 2) {
-            cout << "   ├───┼───┼───┤\n";
-        }
+    std::cout << "   ┌───┬───┬───┐\n";
+    for (int i = 0; i < 3; ++i) {
+        std::cout << "  " << " │ " << board[i][0] << " │ " << board[i][1] << " │ " << board[i][2] << " │\n";
+        if (i < 2) std::cout << "   ├───┼───┼───┤\n";
     }
-    cout << "   └───┴───┴───┘\n\n";
+    std::cout << "   └───┴───┴───┘\n\n";
 }
 
 void showIntro() {
-    cout << R"(
+    std::cout << R"(
   ╔═══════════════════════════════════════════════════════╗
   ║                                                       ║
   ║   ████████ ██  ██████   ████████  █████   ██████      ║
@@ -36,11 +28,8 @@ void showIntro() {
   ║                                                       ║
   ╠═══════════════════════════════════════════════════════╣
   ║   Player 1: [X]           vs.           Player 2: [O] ║
-  ║   Goal: Get 3 aligned to win!                        ║
-  ║   How to play: Enter (1-9).      ║
+  ║   Goal: Get 3 aligned to win!                         ║
+  ║   How to play: Enter (1-9).                           ║
   ╚═══════════════════════════════════════════════════════╝
 )" << "\n";
 }
-
-
-};
