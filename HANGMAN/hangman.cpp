@@ -241,9 +241,23 @@ void Hangman::useHint(string& status) {
     status = CYAN + string("Hint revealed '") + reveal + "' (-1 life)" + RST;
 }
 
-string Hangman::selectFromMenu(const string& prompt, const vector<string>& items, int defaultIdx) {
+static void drawBackQuit(int activeBtn) {
+    cout << "  ";
+    if (activeBtn == 0) cout << BG_GREEN << BOLD << " [ BACK ] " << RST;
+    else                cout << DIM << " [ BACK ] " << RST;
+    cout << "   ";
+    if (activeBtn == 1) cout << BG_RED << BOLD << " [ QUIT ] " << RST;
+    else                cout << DIM << " [ QUIT ] " << RST;
+    cout << "\n";
+}
+
+// Returns selected item index (0..n-1), -1 for BACK, or -2 for QUIT
+int Hangman::selectFromMenu(const string& prompt, const vector<string>& items, int defaultIdx) {
     int idx = defaultIdx;
     int n = static_cast<int>(items.size());
+    int totalRows = n + 1; // items + [ BACK ] [ QUIT ] row
+    int bottomBtn = 0;     // 0 = BACK, 1 = QUIT
+
     while (true) {
         cls();
         cout << BOLD << "=== TERMINAL HANGMAN ===\n\n " << prompt << "\n\n" << RST;
@@ -251,15 +265,19 @@ string Hangman::selectFromMenu(const string& prompt, const vector<string>& items
             if (i == idx) cout << BG_GREEN << BOLD << "  " << items[i] << "  " << RST << "\n";
             else          cout << "  " << items[i] << "\n";
         }
-        cout << DIM << "\n Up/Down or Left/Right: Switch | Enter: Confirm | Esc: Quit\n" << RST << flush;
+        cout << "\n";
+        drawBackQuit(idx == n ? bottomBtn : -1);
+        cout << DIM << "\n Up/Down/Left/Right: Switch | Enter/Space: Confirm | Esc: Quit\n" << RST << flush;
 
         InputEvent ev = getInstantInput();
-        if (ev.act == A_QUIT) return "";
-        if (ev.act == A_UP || ev.act == A_LEFT)        idx = (idx - 1 + n) % n;
-        else if (ev.act == A_DOWN || ev.act == A_RIGHT) idx = (idx + 1) % n;
-        else if (ev.act == A_SELECT) {
-            if (items[idx] == "Quit") return "";
-            return items[idx];
+        if (ev.act == A_QUIT) return -2;
+        if (ev.act == A_UP)        idx = (idx - 1 + totalRows) % totalRows;
+        else if (ev.act == A_DOWN) idx = (idx + 1) % totalRows;
+        else if (idx == n && (ev.act == A_LEFT || ev.act == A_RIGHT)) {
+            bottomBtn = 1 - bottomBtn;
+        } else if (ev.act == A_SELECT) {
+            if (idx == n) return (bottomBtn == 0) ? -1 : -2;
+            return idx;
         }
     }
 }
@@ -290,46 +308,51 @@ int Hangman::showMainMenu() {
     }
 }
 
-void Hangman::showHelp() {
-    cls();
-    cout << BOLD << CYAN << "=== HANGMAN HELP ===\n\n" << RST
-         << BOLD << "Goal:\n" << RST
-         << "  Guess the hidden word one letter at a time before running out of lives.\n\n"
-         << BOLD << "Difficulty Levels:\n" << RST
-         << "  - " << GREEN  << "Easy"   << RST << "   : 8 lives\n"
-         << "  - " << YELLOW << "Normal" << RST << " : 6 lives (default)\n"
-         << "  - " << RED    << "Hard"   << RST << "   : 4 lives, longer words\n\n"
-         << BOLD << "Controls:\n" << RST
-         << "  - Type A-Z     : Guess a letter\n"
-         << "  - Tab          : Reveal a hint (-1 life, once per round)\n"
-         << "  - Esc          : Quit\n\n"
-         << BG_GREEN << BOLD << " [ BACK ] " << RST << "\n" << flush;
-
+bool Hangman::showHelp() {
+    int btn = 0; // 0 = BACK, 1 = QUIT
     while (true) {
+        cls();
+        cout << BOLD << CYAN << "=== HANGMAN HELP ===\n\n" << RST
+             << BOLD << "Goal:\n" << RST
+             << "  Guess the hidden word one letter at a time before running out of lives.\n\n"
+             << BOLD << "Difficulty Levels:\n" << RST
+             << "  - " << GREEN  << "Easy"   << RST << "   : 8 lives\n"
+             << "  - " << YELLOW << "Normal" << RST << " : 6 lives (default)\n"
+             << "  - " << RED    << "Hard"   << RST << "   : 4 lives, longer words\n\n"
+             << BOLD << "Controls:\n" << RST
+             << "  - Type A-Z     : Guess a letter\n"
+             << "  - Tab          : Reveal a hint (-1 life, once per round)\n"
+             << "  - Esc          : Quit\n\n";
+        drawBackQuit(btn);
+        cout << DIM << "\n Left/Right: Switch | Enter/Space: Confirm\n" << RST << flush;
+
         InputEvent ev = getInstantInput();
-        if (ev.act == A_SELECT || ev.act == A_QUIT) return;
+        if (ev.act == A_LEFT || ev.act == A_RIGHT || ev.act == A_UP || ev.act == A_DOWN)
+            btn = 1 - btn;
+        else if (ev.act == A_SELECT) return (btn == 0);
+        else if (ev.act == A_QUIT)   return false;
     }
 }
 
-void Hangman::chooseDifficulty() {
+bool Hangman::chooseDifficulty() {
     int def = 1;
     if (difficulty == "Easy") def = 0;
     else if (difficulty == "Hard") def = 2;
 
-    string picked = selectFromMenu("Choose difficulty (Current: " + difficulty + "):",
-                                   {"Easy", "Normal", "Hard", "Back"}, def);
-    if (!picked.empty() && picked != "Back") {
-        difficulty = picked;
-    }
+    vector<string> diffs = {"Easy", "Normal", "Hard"};
+    int res = selectFromMenu("Choose difficulty (Current: " + difficulty + "):", diffs, def);
+    if (res == -2) return false;
+    if (res >= 0) difficulty = diffs[res];
+    return true;
 }
 
-string Hangman::chooseCategory() {
+int Hangman::chooseCategory(string& chosenCat) {
     vector<string> cats;
     for (const auto& p : wordBank) cats.push_back(p.first);
-    cats.push_back("Back");
-    string picked = selectFromMenu("Choose a category:", cats, 0);
-    if (picked == "Back") return "";
-    return picked;
+    int res = selectFromMenu("Choose a category:", cats, 0);
+    if (res < 0) return res;
+    chosenCat = cats[res];
+    return 0;
 }
 
 bool Hangman::endMenu(const string& resultMsg, bool happy) {
@@ -349,13 +372,15 @@ void Hangman::run() {
     playIntro();
     while (true) {
         int menuChoice = showMainMenu();
-        if (menuChoice == 3) { showCursor(); return; } // Quit
-        if (menuChoice == 1) { chooseDifficulty(); continue; }
-        if (menuChoice == 2) { showHelp(); continue; }
+        if (menuChoice == 3) { showCursor(); return; }
+        if (menuChoice == 1) { if (!chooseDifficulty()) { showCursor(); return; } continue; }
+        if (menuChoice == 2) { if (!showHelp()) { showCursor(); return; } continue; }
 
         while (true) {
-            string chosenCat = chooseCategory();
-            if (chosenCat.empty()) break; // Back to main menu
+            string chosenCat;
+            int catRes = chooseCategory(chosenCat);
+            if (catRes == -2) { showCursor(); return; }
+            if (catRes == -1) break; // Back to main menu
 
             resetRound(chosenCat);
             string status = "";

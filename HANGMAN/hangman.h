@@ -34,13 +34,13 @@ class Hangman {
     void animateDefeat();
 
     void useHint(std::string& status);
-    std::string selectFromMenu(const std::string& prompt,
-                               const std::vector<std::string>& items,
-                               int defaultIdx = 0);
+    int selectFromMenu(const std::string& prompt,
+                       const std::vector<std::string>& items,
+                       int defaultIdx = 0);
     int showMainMenu();
-    void showHelp();
-    void chooseDifficulty();
-    std::string chooseCategory();
+    bool showHelp();
+    bool chooseDifficulty();
+    int chooseCategory(std::string& chosenCat);
     bool endMenu(const std::string& resultMsg, bool happy = false);
 
 public:
