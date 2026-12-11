@@ -3,13 +3,12 @@ LIBRARY MANAGEMENT SYSTEM
 
 FILES
 -----
-- Library.h       : Class declarations (Book, Patron, Transaction, Library, Date, Genre, Activity)
-- Book.cpp        : Book constructors, getters, checkout/checkin, and << operator
-- Patron.cpp      : Patron constructors, getters, and fee helpers
-- Transaction.cpp : Transaction record class
-- Library.cpp     : Library operations (add, checkout, checkin, fee updates, listings)
-- main.cpp        : Interactive console menu with sample starter data
-- Makefile        : Build automation rules
+- Book.h / Book.cpp               : Book class, Genre enum, == / != / << operators
+- Patron.h / Patron.cpp           : Patron class and fee tracking
+- Transaction.h / Transaction.cpp : Transaction class, Activity enum, Date struct
+- Library.h / Library.cpp         : Library class (books, patrons, transactions)
+- main.cpp                        : Simple console menu with sample data
+- Makefile                        : Build automation rules
 
 HOW TO BUILD AND RUN
 --------------------

@@ -1,13 +1,13 @@
 #include "Library.h"
 
-int Library::findBook(const string& isbn) const {
+int Library::findBook(string isbn) const {
     for (int i = 0; i < (int)books.size(); i++) {
         if (books[i].getIsbn() == isbn) return i;
     }
     return -1;
 }
 
-int Library::findPatron(const string& cardNumber) const {
+int Library::findPatron(string cardNumber) const {
     for (int i = 0; i < (int)patrons.size(); i++) {
         if (patrons[i].getCardNumber() == cardNumber) return i;
     }
@@ -70,7 +70,7 @@ void Library::checkIn(Book b, Patron p, Date d) {
     cout << patrons[patronIndex].getName() << " returned " << books[bookIndex].getTitle() << "\n";
 }
 
-bool Library::setPatronFees(const string& cardNumber, int fees) {
+bool Library::setPatronFees(string cardNumber, int fees) {
     int patronIndex = findPatron(cardNumber);
     if (patronIndex == -1) return false;
     patrons[patronIndex].setFees(fees);
@@ -79,8 +79,10 @@ bool Library::setPatronFees(const string& cardNumber, int fees) {
 
 vector<string> Library::patronsWithFees() const {
     vector<string> names;
-    for (const Patron& p : patrons) {
-        if (p.owesFees()) names.push_back(p.getName());
+    for (int i = 0; i < (int)patrons.size(); i++) {
+        if (patrons[i].owesFees()) {
+            names.push_back(patrons[i].getName());
+        }
     }
     return names;
 }
@@ -90,8 +92,9 @@ void Library::listBooks() const {
         cout << "No books in library.\n";
         return;
     }
-    for (const Book& b : books) {
-        cout << "- " << b << "\n";
+    for (int i = 0; i < (int)books.size(); i++) {
+        cout << books[i]
+             << "Status: " << (books[i].isCheckedOut() ? "Checked Out" : "Available") << "\n\n";
     }
 }
 
@@ -100,10 +103,10 @@ void Library::listPatrons() const {
         cout << "No patrons in library.\n";
         return;
     }
-    for (const Patron& p : patrons) {
-        cout << "- " << p.getName()
-             << " (Card: " << p.getCardNumber()
-             << ", Fees: " << p.getFees() << ")\n";
+    for (int i = 0; i < (int)patrons.size(); i++) {
+        cout << patrons[i].getName()
+             << " (Card: " << patrons[i].getCardNumber()
+             << ", Fees: " << patrons[i].getFees() << ")\n";
     }
 }
 
@@ -112,11 +115,11 @@ void Library::listTransactions() const {
         cout << "No transactions yet.\n";
         return;
     }
-    for (const Transaction& t : transactions) {
-        Date d = t.getDate();
-        cout << "- [" << d.day << "/" << d.month << "/" << d.year << "] "
-             << t.getPatron().getName() << " "
-             << (t.getActivity() == borrowed ? "borrowed" : "returned") << " "
-             << t.getBook().getTitle() << "\n";
+    for (int i = 0; i < (int)transactions.size(); i++) {
+        Date d = transactions[i].getDate();
+        cout << "[" << d.day << "/" << d.month << "/" << d.year << "] "
+             << transactions[i].getPatron().getName() << " "
+             << (transactions[i].getActivity() == borrowed ? "borrowed" : "returned") << " "
+             << transactions[i].getBook().getTitle() << "\n";
     }
 }

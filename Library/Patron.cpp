@@ -1,8 +1,14 @@
-#include "Library.h"
+#include "Patron.h"
 
-Patron::Patron() : fees(0) {}
+Patron::Patron() {
+    fees = 0;
+}
 
-Patron::Patron(string n, string card, int f) : name(n), cardNumber(card), fees(f) {}
+Patron::Patron(string n, string card, int f) {
+    name = n;
+    cardNumber = card;
+    fees = f;
+}
 
 string Patron::getName() const { return name; }
 string Patron::getCardNumber() const { return cardNumber; }
