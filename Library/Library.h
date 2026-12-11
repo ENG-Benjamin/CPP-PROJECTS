@@ -22,6 +22,7 @@ public:
     bool setPatronFees(string cardNumber, int fees);
 
     vector<string> patronsWithFees() const;
+    const vector<Book>& getBooks() const;
     void listBooks() const;
     void listPatrons() const;
     void listTransactions() const;

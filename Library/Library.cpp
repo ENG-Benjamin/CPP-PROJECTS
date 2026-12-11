@@ -87,6 +87,10 @@ vector<string> Library::patronsWithFees() const {
     return names;
 }
 
+const vector<Book>& Library::getBooks() const {
+    return books;
+}
+
 void Library::listBooks() const {
     if (books.empty()) {
         cout << "No books in library.\n";

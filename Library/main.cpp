@@ -1,4 +1,6 @@
 #include "Library.h"
+#include "colors.h"
+#include "ui.h"
 #include <limits>
 
 static void clearInput() {
@@ -28,34 +30,32 @@ int main() {
     lib.addPatron(Patron("Alice", "C001"));
     lib.addPatron(Patron("Brian", "C002", 500));
 
-    int choice = -1;
-    while (choice != 0) {
-        cout << "\n=== LIBRARY MENU ===\n"
-             << "1. List books\n"
-             << "2. List patrons\n"
-             << "3. Add book\n"
-             << "4. Add patron\n"
-             << "5. Check out book\n"
-             << "6. Return book\n"
-             << "7. Update patron fees\n"
-             << "8. Patrons who owe fees\n"
-             << "9. Transaction history\n"
-             << "0. Exit\n"
-             << "Choice: ";
+    vector<string> menuItems = {
+        "Browse Books (Arrows + Enter)",
+        "List Patrons",
+        "Add Book",
+        "Add Patron",
+        "Check Out Book",
+        "Return Book",
+        "Update Patron Fees",
+        "Patrons Who Owe Fees",
+        "Transaction History",
+        "Exit"
+    };
 
-        if (!(cin >> choice)) {
-            clearInput();
-            cout << "Please enter a number.\n";
-            choice = -1;
-            continue;
-        }
-        clearInput();
+    while (true) {
+        int choice = showMenu("LIBRARY MANAGEMENT", menuItems);
+        if (choice == -1 || choice == 9) break;
 
-        if (choice == 1) {
-            lib.listBooks();
-        } else if (choice == 2) {
+        cls();
+        if (choice == 0) {
+            browseBooks(lib);
+        } else if (choice == 1) {
+            cout << CYAN << BOLD << "=== PATRONS ===\n\n" << RST;
             lib.listPatrons();
-        } else if (choice == 3) {
+            pauseKey();
+        } else if (choice == 2) {
+            cout << CYAN << BOLD << "=== ADD BOOK ===\n\n" << RST;
             string isbn, title, author;
             int year, g;
             cout << "ISBN: ";       getline(cin, isbn);
@@ -66,8 +66,11 @@ int main() {
             cout << "Genre (0=Fiction, 1=Nonfiction, 2=Periodical, 3=Biography, 4=Children): ";
             while (!(cin >> g) || g < 0 || g > 4) { clearInput(); cout << "Enter 0-4: "; }
             clearInput();
-            lib.addBook(Book(isbn, title, author, year, static_cast<Genre>(g)));
-        } else if (choice == 4) {
+            lib.addBook(Book(isbn, title, author, year, (Genre)g));
+            cout << GREEN << "Book added.\n" << RST;
+            pauseKey();
+        } else if (choice == 3) {
+            cout << CYAN << BOLD << "=== ADD PATRON ===\n\n" << RST;
             string name, card;
             int fees;
             cout << "Name: ";        getline(cin, name);
@@ -76,19 +79,26 @@ int main() {
             while (!(cin >> fees)) { clearInput(); cout << "Enter a number: "; }
             clearInput();
             lib.addPatron(Patron(name, card, fees));
-        } else if (choice == 5) {
+            cout << GREEN << "Patron added.\n" << RST;
+            pauseKey();
+        } else if (choice == 4) {
+            cout << CYAN << BOLD << "=== CHECK OUT BOOK ===\n\n" << RST;
             string isbn, card;
             cout << "Book ISBN: ";   getline(cin, isbn);
             cout << "Patron card: "; getline(cin, card);
             Date d = readDate();
             lib.checkOut(Book(isbn, "", "", 0, fiction), Patron("", card), d);
-        } else if (choice == 6) {
+            pauseKey();
+        } else if (choice == 5) {
+            cout << CYAN << BOLD << "=== RETURN BOOK ===\n\n" << RST;
             string isbn, card;
             cout << "Book ISBN: ";   getline(cin, isbn);
             cout << "Patron card: "; getline(cin, card);
             Date d = readDate();
             lib.checkIn(Book(isbn, "", "", 0, fiction), Patron("", card), d);
-        } else if (choice == 7) {
+            pauseKey();
+        } else if (choice == 6) {
+            cout << CYAN << BOLD << "=== UPDATE PATRON FEES ===\n\n" << RST;
             string card;
             int fees;
             cout << "Patron card: "; getline(cin, card);
@@ -96,24 +106,28 @@ int main() {
             while (!(cin >> fees)) { clearInput(); cout << "Enter a number: "; }
             clearInput();
             if (lib.setPatronFees(card, fees))
-                cout << "Fees updated.\n";
+                cout << GREEN << "Fees updated.\n" << RST;
             else
-                cout << "Patron not found.\n";
-        } else if (choice == 8) {
+                cout << RED << "Patron not found.\n" << RST;
+            pauseKey();
+        } else if (choice == 7) {
+            cout << CYAN << BOLD << "=== PATRONS WHO OWE FEES ===\n\n" << RST;
             vector<string> owed = lib.patronsWithFees();
             if (owed.empty()) {
-                cout << "No patrons owe fees.\n";
+                cout << GREEN << "No patrons owe fees.\n" << RST;
             } else {
-                cout << "Patrons who owe fees:\n";
-                for (const string& name : owed) cout << "- " << name << "\n";
+                for (int i = 0; i < (int)owed.size(); i++)
+                    cout << RED << "- " << owed[i] << RST << "\n";
             }
-        } else if (choice == 9) {
+            pauseKey();
+        } else if (choice == 8) {
+            cout << CYAN << BOLD << "=== TRANSACTION HISTORY ===\n\n" << RST;
             lib.listTransactions();
-        } else if (choice != 0) {
-            cout << "Invalid choice.\n";
+            pauseKey();
         }
     }
 
-    cout << "Goodbye!\n";
+    cls();
+    cout << CYAN << "Goodbye!\n" << RST;
     return 0;
 }
