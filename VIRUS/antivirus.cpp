@@ -1,75 +1,73 @@
 #include <iostream>
 #include <fstream>
 #include <string>
-#include <cstdio>
-#include <cstdlib>
-#include <ctime>
 #include <dirent.h>
 using namespace std;
 
+// Removes all occurrences of a substring from text
+void removeAll(string& text, const string& target) {
+    size_t pos = 0;
+    while ((pos = text.find(target, pos)) != string::npos) {
+        text.erase(pos, target.size());
+    }
+}
+
 int main() {
-    srand(time(0));
+    const string emojis[5] = {"😂", "🤡", "💀", "🔥", "💩"};
+    const string header = "[EMOJI-BOMB]\n";
+    const string footerMarker = "\n-----\n";
 
-    string emojis[5] = {"😂", "🤡", "💀", "🔥", "💩"};
-    string folder = ".";   // current directory (where you run the exe)
+    cout << "=== EMOJI BOMB ANTIVIRUS ===\n\n";
 
-    cout << "=== EMOJI BOMB VIRUS ===\n\n";
-
-    DIR* dir = opendir(folder.c_str());
-    if (dir == NULL) {
-        cout << "Cannot open folder\n";
+    DIR* dir = opendir(".");
+    if (!dir) {
+        cout << "Cannot open current directory.\n";
         return 1;
     }
 
+    int fixedCount = 0;
     struct dirent* entry;
-    while ((entry = readdir(dir)) != NULL) {
+    while ((entry = readdir(dir)) != nullptr) {
         string name = entry->d_name;
 
-        // only .txt files
-        int len = name.size();
-        if (len < 4) continue;
-        if (name.substr(len - 4) != ".txt") continue;
-
-        // build path (Linux uses /)
-        string path = name;   // relative — works from current dir
-
-        // read file
-        FILE* in = fopen(path.c_str(), "r");
-        if (in == NULL) continue;
-
-        string content = "";
-        char buffer[1024];
-        while (fgets(buffer, sizeof(buffer), in) != NULL)
-            content += buffer;
-        fclose(in);
-
-        // skip if already bombed
-        if (content.find("[EMOJI-BOMB]") != string::npos)
+        // Only process .txt files
+        if (name.size() < 4 || name.substr(name.size() - 4) != ".txt")
             continue;
 
-        // replace spaces with emojis (random)
-        string bombed = "";
-        for (int i = 0; i < content.size(); i++) {
-            if (content[i] == ' ')
-                bombed += emojis[rand() % 5];
-            else
-                bombed += content[i];
-        }
+        // Read entire file
+        ifstream in(name);
+        if (!in) continue;
+        string content((istreambuf_iterator<char>(in)), istreambuf_iterator<char>());
+        in.close();
 
-        // write back
-        FILE* out = fopen(path.c_str(), "w");
-        fprintf(out, "[EMOJI-BOMB]\n");
-        fprintf(out, "%s", bombed.c_str());
-        fprintf(out, "\n-----\n");
-        fprintf(out, "TO FIX: RUN THIS IN TERMINAL:\n");
-        fprintf(out, "virus\n");
-        fprintf(out, "-----\n");
-        fclose(out);
+        // Skip files that were not bombed
+        if (content.find(header) != 0)
+            continue;
 
-        cout << "BOOM " << name << "\n";
+        // 1. Strip [EMOJI-BOMB] header (and any leftover leading blank lines)
+        content = content.substr(header.size());
+        while (!content.empty() && content[0] == '\n')
+            content.erase(0, 1);
+
+        // 2. Strip the fake fix footer
+        size_t footerPos = content.find(footerMarker);
+        if (footerPos != string::npos)
+            content = content.substr(0, footerPos);
+
+        // 3. Remove all bomb emojis
+        for (const string& emoji : emojis)
+            removeAll(content, emoji);
+
+        // Write cleaned content back
+        ofstream out(name);
+        if (!out) continue;
+        out << content;
+
+        cout << "CLEANED " << name << "\n";
+        fixedCount++;
     }
-    closedir(dir);
 
-    cout << "\nDone.\n";
+    closedir(dir);
+    cout << "\nDone. Cleaned " << fixedCount << " file(s).\n";
     return 0;
 }
