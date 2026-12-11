@@ -13,7 +13,7 @@ void removeAll(string& text, const string& target) {
 }
 
 int main() {
-    const string emojis[5] = {"😂", "🤡", "💀", "🔥", "💩"};
+    const string emojis[] = {"😂", "🤡", "💀", "🔥", "💩", "😈", "🤪", "🙃", "🐸", "😭"};
     const string header = "[EMOJI-BOMB]\n";
     const string footerMarker = "\n-----\n";
 

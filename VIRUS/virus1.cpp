@@ -5,7 +5,8 @@
 using namespace std;
 
 int main() {
-    const string emojis[5] = {"😂", "🤡", "💀", "🔥", "💩"};
+    const string emojis[] = {"😂", "🤡", "💀", "🔥", "💩", "😈", "🤪", "🙃", "🐸", "😭"};
+    const int numEmojis = sizeof(emojis) / sizeof(emojis[0]);
     const string header = "[EMOJI-BOMB]\n";
     const string footerMarker = "\n-----\n";
 
@@ -15,7 +16,7 @@ int main() {
         return 1;
     }
 
-    int seq = 0; // Cycles through emojis in sequence: 😂 -> 🤡 -> 💀 -> 🔥 -> 💩
+    int seq = 0; // Cycles through trolling emojis in sequence
 
     struct dirent* entry;
     while ((entry = readdir(dir)) != nullptr) {
@@ -58,11 +59,11 @@ int main() {
             if (!matched.empty()) {
                 bombed += matched;
                 bombed += emojis[seq];
-                seq = (seq + 1) % 5;
+                seq = (seq + 1) % numEmojis;
                 i += matched.size();
             } else if (content[i] == ' ') {
                 bombed += emojis[seq];
-                seq = (seq + 1) % 5;
+                seq = (seq + 1) % numEmojis;
                 bombed += ' ';
                 i++;
             } else {
