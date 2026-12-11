@@ -37,7 +37,9 @@ class Hangman {
     std::string selectFromMenu(const std::string& prompt,
                                const std::vector<std::string>& items,
                                int defaultIdx = 0);
-    std::string chooseDifficulty();
+    int showMainMenu();
+    void showHelp();
+    void chooseDifficulty();
     std::string chooseCategory();
     bool endMenu(const std::string& resultMsg, bool happy = false);
 

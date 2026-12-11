@@ -30,5 +30,6 @@ HOW TO BUILD AND RUN
 
 CONTROLS
 --------
+- Main Menu  : Start, Difficulty Level (Easy/Normal/Hard), Help, Quit
 - Menus      : Arrow keys to switch, Enter/Space to confirm, Esc to quit
 - Gameplay   : Type A-Z to guess a letter, Tab for a hint (-1 life), Esc to quit

@@ -18,12 +18,19 @@ class Game {
     bool win(char p);
     bool isWinCell(int r, int c) const;
     bool full() const;
-    void draw(const std::string& msg = "", bool gameOver = false, int menuBtn = 0);
-    bool endMenu(const std::string& resultMsg);
+    void draw(const std::string& msg = "", bool gameOver = false, int menuBtn = 0,
+              const std::string& header = "", const std::string& btnLeft = "REPLAY",
+              const std::string& btnRight = "MENU");
+    bool endMenu(const std::string& resultMsg, const std::string& header = "",
+                 const std::string& btnLeft = "REPLAY", const std::string& btnRight = "MENU");
+
+    // Plays a single round: returns 1 (X wins), 2 (O wins), 0 (draw), -1 (quit)
+    int playRound(const std::string& header, std::string& resultMsg);
 
 public:
     Game(int cX, int cO);
     void run();
+    void runTournament(int totalRounds);
 };
 
 #endif // GAME_H

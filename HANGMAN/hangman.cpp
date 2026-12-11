@@ -264,15 +264,72 @@ string Hangman::selectFromMenu(const string& prompt, const vector<string>& items
     }
 }
 
-string Hangman::chooseDifficulty() {
-    return selectFromMenu("Choose difficulty:", {"Easy", "Normal", "Hard", "Quit"}, 1);
+int Hangman::showMainMenu() {
+    vector<string> items = {
+        "Start",
+        "Difficulty Level (" + difficulty + ")",
+        "Help",
+        "Quit"
+    };
+    int idx = 0;
+    int n = static_cast<int>(items.size());
+    while (true) {
+        cls();
+        cout << BOLD << CYAN << "=== TERMINAL HANGMAN ===\n\n" << RST;
+        for (int i = 0; i < n; i++) {
+            if (i == idx) cout << BG_GREEN << BOLD << " > " << items[i] << " " << RST << "\n";
+            else          cout << "   " << items[i] << "\n";
+        }
+        cout << DIM << "\n Up/Down: Move | Enter/Space: Select | Esc: Quit\n" << RST << flush;
+
+        InputEvent ev = getInstantInput();
+        if (ev.act == A_QUIT) return 3;
+        if (ev.act == A_UP || ev.act == A_LEFT)        idx = (idx - 1 + n) % n;
+        else if (ev.act == A_DOWN || ev.act == A_RIGHT) idx = (idx + 1) % n;
+        else if (ev.act == A_SELECT) return idx;
+    }
+}
+
+void Hangman::showHelp() {
+    cls();
+    cout << BOLD << CYAN << "=== HANGMAN HELP ===\n\n" << RST
+         << BOLD << "Goal:\n" << RST
+         << "  Guess the hidden word one letter at a time before running out of lives.\n\n"
+         << BOLD << "Difficulty Levels:\n" << RST
+         << "  - " << GREEN  << "Easy"   << RST << "   : 8 lives\n"
+         << "  - " << YELLOW << "Normal" << RST << " : 6 lives (default)\n"
+         << "  - " << RED    << "Hard"   << RST << "   : 4 lives, longer words\n\n"
+         << BOLD << "Controls:\n" << RST
+         << "  - Type A-Z     : Guess a letter\n"
+         << "  - Tab          : Reveal a hint (-1 life, once per round)\n"
+         << "  - Esc          : Quit\n\n"
+         << BG_GREEN << BOLD << " [ BACK ] " << RST << "\n" << flush;
+
+    while (true) {
+        InputEvent ev = getInstantInput();
+        if (ev.act == A_SELECT || ev.act == A_QUIT) return;
+    }
+}
+
+void Hangman::chooseDifficulty() {
+    int def = 1;
+    if (difficulty == "Easy") def = 0;
+    else if (difficulty == "Hard") def = 2;
+
+    string picked = selectFromMenu("Choose difficulty (Current: " + difficulty + "):",
+                                   {"Easy", "Normal", "Hard", "Back"}, def);
+    if (!picked.empty() && picked != "Back") {
+        difficulty = picked;
+    }
 }
 
 string Hangman::chooseCategory() {
     vector<string> cats;
     for (const auto& p : wordBank) cats.push_back(p.first);
-    cats.push_back("Quit");
-    return selectFromMenu("Choose a category:", cats, 0);
+    cats.push_back("Back");
+    string picked = selectFromMenu("Choose a category:", cats, 0);
+    if (picked == "Back") return "";
+    return picked;
 }
 
 bool Hangman::endMenu(const string& resultMsg, bool happy) {
@@ -291,71 +348,74 @@ void Hangman::run() {
     hideCursor();
     playIntro();
     while (true) {
-        string diff = chooseDifficulty();
-        if (diff.empty()) { showCursor(); return; }
-        difficulty = diff;
-
-        string chosenCat = chooseCategory();
-        if (chosenCat.empty()) { showCursor(); return; }
-
-        resetRound(chosenCat);
-        string status = "";
-        bool replay = false;
+        int menuChoice = showMainMenu();
+        if (menuChoice == 3) { showCursor(); return; } // Quit
+        if (menuChoice == 1) { chooseDifficulty(); continue; }
+        if (menuChoice == 2) { showHelp(); continue; }
 
         while (true) {
-            draw(status);
-            status = "";
-            InputEvent ev = getInstantInput();
-            if (ev.act == A_QUIT) { showCursor(); return; }
+            string chosenCat = chooseCategory();
+            if (chosenCat.empty()) break; // Back to main menu
 
-            if (ev.act == A_HINT) {
-                useHint(status);
-                if (isWordSolved()) {
-                    wins++;
-                    animateVictory();
-                    string mode = (difficulty == "Hard") ? "  (HARD MODE!)" : "";
-                    replay = endMenu(GREEN + BOLD + "🏆 YOU GUESSED IT! 🏆" + mode + RST, true);
-                    break;
-                }
-                if (wrong >= maxWrong) {
-                    losses++;
-                    animateDefeat();
-                    replay = endMenu(RED + BOLD + "💀 OUT OF LIVES! Word was: " + secret + RST, false);
-                    break;
-                }
-                continue;
-            }
-            if (ev.act != A_LETTER) continue;
+            resetRound(chosenCat);
+            string status = "";
+            bool replay = false;
 
-            int idx = ev.ch - 'A';
-            if (guessed[idx]) {
-                status = YELLOW + string("Already guessed '") + ev.ch + "'!" + RST;
-                continue;
-            }
-            guessed[idx] = true;
+            while (true) {
+                draw(status);
+                status = "";
+                InputEvent ev = getInstantInput();
+                if (ev.act == A_QUIT) { showCursor(); return; }
 
-            if (secret.find(ev.ch) != string::npos) {
-                animateCorrectLetter(ev.ch);
-                if (isWordSolved()) {
-                    wins++;
-                    animateVictory();
-                    string mode = (difficulty == "Hard") ? "  (HARD MODE!)" : "";
-                    replay = endMenu(GREEN + BOLD + "🏆 YOU GUESSED IT! 🏆" + mode + RST, true);
-                    break;
+                if (ev.act == A_HINT) {
+                    useHint(status);
+                    if (isWordSolved()) {
+                        wins++;
+                        animateVictory();
+                        string mode = (difficulty == "Hard") ? "  (HARD MODE!)" : "";
+                        replay = endMenu(GREEN + BOLD + "🏆 YOU GUESSED IT! 🏆" + mode + RST, true);
+                        break;
+                    }
+                    if (wrong >= maxWrong) {
+                        losses++;
+                        animateDefeat();
+                        replay = endMenu(RED + BOLD + "💀 OUT OF LIVES! Word was: " + secret + RST, false);
+                        break;
+                    }
+                    continue;
                 }
-            } else {
-                wrong++;
-                if (wrong >= maxWrong) {
-                    losses++;
-                    animateDefeat();
-                    replay = endMenu(RED + BOLD + "💀 OUT OF LIVES! Word was: " + secret + RST, false);
-                    break;
+                if (ev.act != A_LETTER) continue;
+
+                int idx = ev.ch - 'A';
+                if (guessed[idx]) {
+                    status = YELLOW + string("Already guessed '") + ev.ch + "'!" + RST;
+                    continue;
+                }
+                guessed[idx] = true;
+
+                if (secret.find(ev.ch) != string::npos) {
+                    animateCorrectLetter(ev.ch);
+                    if (isWordSolved()) {
+                        wins++;
+                        animateVictory();
+                        string mode = (difficulty == "Hard") ? "  (HARD MODE!)" : "";
+                        replay = endMenu(GREEN + BOLD + "🏆 YOU GUESSED IT! 🏆" + mode + RST, true);
+                        break;
+                    }
                 } else {
-                    animateWrongGuess();
+                    wrong++;
+                    if (wrong >= maxWrong) {
+                        losses++;
+                        animateDefeat();
+                        replay = endMenu(RED + BOLD + "💀 OUT OF LIVES! Word was: " + secret + RST, false);
+                        break;
+                    } else {
+                        animateWrongGuess();
+                    }
                 }
             }
+            if (!replay) break;
         }
-        if (!replay) break;
     }
     showCursor();
 }

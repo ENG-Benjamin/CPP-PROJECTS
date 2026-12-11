@@ -7,6 +7,7 @@
 using std::cout;
 using std::flush;
 using std::string;
+using std::to_string;
 
 Game::Game(int cX, int cO) : colX(cX), colO(cO) {
     resetBoard();
@@ -64,11 +65,13 @@ bool Game::full() const {
     return true;
 }
 
-void Game::draw(const string& msg, bool gameOver, int menuBtn) {
+void Game::draw(const string& msg, bool gameOver, int menuBtn,
+                const string& header, const string& btnLeft, const string& btnRight) {
     cls();
     int activeCol = (turn == 'X') ? colX : colO;
-    cout << BOLD << "=== 2-PLAYER TIC-TAC-TOE ===\n" << RST
-         << FG[colX] << "Player X: " << scoreX << RST << "  |  "
+    cout << BOLD << "=== 2-PLAYER TIC-TAC-TOE ===\n" << RST;
+    if (!header.empty()) cout << FG[3] << BOLD << header << "\n" << RST;
+    cout << FG[colX] << "Player X: " << scoreX << RST << "  |  "
          << FG[colO] << "Player O: " << scoreO << RST << "\n";
 
     for (int r = 0; r < 3; r++) {
@@ -96,18 +99,19 @@ void Game::draw(const string& msg, bool gameOver, int menuBtn) {
     } else {
         cout << "\n " << msg << "\n\n ";
         if (menuBtn == 0)
-            cout << BG[2] << BOLD << " [ REPLAY ] " << RST << "   " << DIM << "[ QUIT ]" << RST << "\n";
+            cout << BG[2] << BOLD << " [ " << btnLeft << " ] " << RST << "   " << DIM << "[ " << btnRight << " ]" << RST << "\n";
         else
-            cout << DIM << " [ REPLAY ] " << RST << "   " << BG[1] << BOLD << "[ QUIT ]" << RST << "\n";
+            cout << DIM << " [ " << btnLeft << " ] " << RST << "   " << BG[1] << BOLD << "[ " << btnRight << " ]" << RST << "\n";
         cout << DIM << "\n Arrows: Switch Button | Enter/Space: Confirm\n" << RST;
     }
     cout << flush;
 }
 
-bool Game::endMenu(const string& resultMsg) {
+bool Game::endMenu(const string& resultMsg, const string& header,
+                   const string& btnLeft, const string& btnRight) {
     int btn = 0;
     while (true) {
-        draw(resultMsg, true, btn);
+        draw(resultMsg, true, btn, header, btnLeft, btnRight);
         Key k = getInstantKey();
         if (k == K_LEFT || k == K_RIGHT || k == K_UP || k == K_DOWN)
             btn = 1 - btn;
@@ -118,43 +122,86 @@ bool Game::endMenu(const string& resultMsg) {
     }
 }
 
+int Game::playRound(const string& header, string& resultMsg) {
+    resetBoard();
+    string status = "";
+
+    while (true) {
+        draw(status, false, 0, header);
+        status = "";
+
+        Key k = getInstantKey();
+        if (k == K_QUIT) return -1;
+        if (k == K_UP)    { curR = (curR + 2) % 3; continue; }
+        if (k == K_DOWN)  { curR = (curR + 1) % 3; continue; }
+        if (k == K_LEFT)  { curC = (curC + 2) % 3; continue; }
+        if (k == K_RIGHT) { curC = (curC + 1) % 3; continue; }
+        if (k != K_SELECT) continue;
+
+        if (b[curR][curC] != ' ') {
+            status = FG[1] + "Box already occupied!" + RST;
+            continue;
+        }
+
+        b[curR][curC] = turn;
+
+        int activeCol = (turn == 'X') ? colX : colO;
+        if (win(turn)) {
+            if (turn == 'X') scoreX++; else scoreO++;
+            resultMsg = FG[activeCol] + BOLD + "🏆 PLAYER " + string(1, turn) + " WINS! 🏆" + RST;
+            return (turn == 'X') ? 1 : 2;
+        }
+        if (full()) {
+            resultMsg = FG[3] + BOLD + "🤝 IT'S A DRAW! 🤝" + RST;
+            return 0;
+        }
+        turn = (turn == 'X') ? 'O' : 'X';
+    }
+}
+
 void Game::run() {
     while (true) {
-        resetBoard();
-        string status = "";
-        bool replay = false;
-
-        while (true) {
-            draw(status);
-            status = "";
-
-            Key k = getInstantKey();
-            if (k == K_QUIT) return;
-            if (k == K_UP)    { curR = (curR + 2) % 3; continue; }
-            if (k == K_DOWN)  { curR = (curR + 1) % 3; continue; }
-            if (k == K_LEFT)  { curC = (curC + 2) % 3; continue; }
-            if (k == K_RIGHT) { curC = (curC + 1) % 3; continue; }
-            if (k != K_SELECT) continue;
-
-            if (b[curR][curC] != ' ') {
-                status = FG[1] + "Box already occupied!" + RST;
-                continue;
-            }
-
-            b[curR][curC] = turn;
-
-            int activeCol = (turn == 'X') ? colX : colO;
-            if (win(turn)) {
-                if (turn == 'X') scoreX++; else scoreO++;
-                replay = endMenu(FG[activeCol] + BOLD + "🏆 PLAYER " + string(1, turn) + " WINS! 🏆" + RST);
-                break;
-            }
-            if (full()) {
-                replay = endMenu(FG[3] + BOLD + "🤝 IT'S A DRAW! 🤝" + RST);
-                break;
-            }
-            turn = (turn == 'X') ? 'O' : 'X';
-        }
+        string resultMsg;
+        int res = playRound("", resultMsg);
+        if (res == -1) return;
+        bool replay = endMenu(resultMsg, "", "REPLAY", "MENU");
         if (!replay) break;
+    }
+}
+
+void Game::runTournament(int totalRounds) {
+    while (true) {
+        scoreX = 0;
+        scoreO = 0;
+        int draws = 0;
+
+        for (int r = 1; r <= totalRounds; r++) {
+            string header = "TOURNAMENT - Round " + to_string(r) + " / " + to_string(totalRounds);
+            string resultMsg;
+            int res = playRound(header, resultMsg);
+            if (res == -1) return;
+            if (res == 0) draws++;
+
+            if (r < totalRounds) {
+                bool next = endMenu(resultMsg, header, "NEXT ROUND", "MENU");
+                if (!next) return;
+            }
+        }
+
+        string finalHeader = "TOURNAMENT COMPLETE (" + to_string(totalRounds) + " Rounds | Draws: " + to_string(draws) + ")";
+        string winnerMsg;
+        if (scoreX > scoreO) {
+            winnerMsg = FG[colX] + BOLD + "🏆 PLAYER X WINS THE TOURNAMENT! (" +
+                        to_string(scoreX) + " - " + to_string(scoreO) + ") 🏆" + RST;
+        } else if (scoreO > scoreX) {
+            winnerMsg = FG[colO] + BOLD + "🏆 PLAYER O WINS THE TOURNAMENT! (" +
+                        to_string(scoreO) + " - " + to_string(scoreX) + ") 🏆" + RST;
+        } else {
+            winnerMsg = FG[3] + BOLD + "🤝 TOURNAMENT ENDED IN A DRAW! (" +
+                        to_string(scoreX) + " - " + to_string(scoreO) + ") 🤝" + RST;
+        }
+
+        bool replay = endMenu(winnerMsg, finalHeader, "NEW TOURNAMENT", "MENU");
+        if (!replay) return;
     }
 }

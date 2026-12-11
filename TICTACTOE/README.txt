@@ -30,6 +30,7 @@ HOW TO BUILD AND RUN
 
 CONTROLS
 --------
-- Arrow keys : Move cursor / switch end-of-round buttons
+- Main Menu  : Start, Tournament (choose rounds + overall winner), Help, Quit
+- Arrow keys : Move cursor / switch buttons
 - Enter/Space: Place X or O / confirm menu selection
 - Q          : Quit the game
