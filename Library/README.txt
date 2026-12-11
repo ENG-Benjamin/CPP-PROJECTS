@@ -34,9 +34,10 @@ HOW TO BUILD AND RUN
 
 CONTROLS
 --------
-- Up / Down Arrows : Move selection
-- Space            : Toggle checkboxes in multi-select (Check Out / Return)
-- Enter            : Select menu item / confirm / toggle book details dropdown
-- Q / Esc          : Back / Exit
-- Text Prompts     : Type 'back' at any prompt to cancel and return to the menu
-- Date Format      : DD MM YYYY (e.g. 11 12 2026)
+- Up / Down Arrows    : Move through menu / list items
+- Left / Right Arrows : Switch between [ PREVIOUS ] and [ QUIT ] buttons at the bottom
+- Space               : Toggle checkboxes in multi-select (Check Out / Return)
+- Enter               : Select menu item / confirm / toggle book details dropdown
+- Q / Esc             : Quit
+- Text Prompts        : Type 'back' at any prompt to cancel and return to the menu
+- Date Format         : DD MM YYYY (e.g. 11 12 2026)

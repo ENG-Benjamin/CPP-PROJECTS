@@ -39,14 +39,13 @@ static bool readDateOrBack(Date& d) {
     }
 }
 
-// Lets the user pick a patron using arrows; returns -1 if Back/Quit is chosen
+// Lets the user pick a patron using arrows; returns patron index, NAV_PREV, or NAV_QUIT
 static int pickPatron(const Library& lib, const string& title) {
     const vector<Patron>& patrons = lib.getPatrons();
     if (patrons.empty()) {
         cls();
         cout << YELLOW << "No patrons in library.\n" << RST;
-        pauseKey();
-        return -1;
+        return pausePrevQuit() ? NAV_PREV : NAV_QUIT;
     }
     vector<string> items;
     for (int i = 0; i < (int)patrons.size(); i++) {
@@ -55,11 +54,7 @@ static int pickPatron(const Library& lib, const string& title) {
         label += ")";
         items.push_back(label);
     }
-    items.push_back("Back");
-
-    int pick = showMenu(title, items);
-    if (pick == -1 || pick == (int)patrons.size()) return -1;
-    return pick;
+    return showMenu(title, items, true);
 }
 
 int main() {
@@ -87,19 +82,19 @@ int main() {
     };
 
     while (true) {
-        int choice = showMenu("LIBRARY MANAGEMENT", menuItems);
-        if (choice == -1 || choice == 9) break;
+        int choice = showMenu("LIBRARY MANAGEMENT", menuItems, false);
+        if (choice == NAV_QUIT || choice == 9) break;
 
         cls();
         if (choice == 0) {
-            browseBooks(lib);
+            if (!browseBooks(lib)) break;
         } else if (choice == 1) {
             cout << CYAN << BOLD << "=== PATRONS ===\n\n" << RST;
             lib.listPatrons();
-            pauseKey();
+            if (!pausePrevQuit()) break;
         } else if (choice == 2) {
             cout << CYAN << BOLD << "=== ADD BOOK ===\n" << RST;
-            cout << DIM << "(Type 'back' at any prompt to cancel)\n\n" << RST;
+            cout << DIM << "(Type 'back' at any prompt to return)\n\n" << RST;
             string isbn, title, author;
             int year;
             if (!readLineOrBack("ISBN: ", isbn)) continue;
@@ -107,17 +102,18 @@ int main() {
             if (!readLineOrBack("Author: ", author)) continue;
             if (!readIntOrBack("Copyright year (e.g. 1994): ", year)) continue;
 
-            vector<string> genres = {"Fiction", "Nonfiction", "Periodical", "Biography", "Children", "Back"};
-            int g = showMenu("SELECT GENRE", genres);
-            if (g == -1 || g == 5) continue;
+            vector<string> genres = {"Fiction", "Nonfiction", "Periodical", "Biography", "Children"};
+            int g = showMenu("SELECT GENRE", genres, true);
+            if (g == NAV_QUIT) break;
+            if (g == NAV_PREV) continue;
 
             cls();
             lib.addBook(Book(isbn, title, author, year, (Genre)g));
             cout << GREEN << "Book added.\n" << RST;
-            pauseKey();
+            if (!pausePrevQuit()) break;
         } else if (choice == 3) {
             cout << CYAN << BOLD << "=== ADD PATRON ===\n" << RST;
-            cout << DIM << "(Type 'back' at any prompt to cancel)\n\n" << RST;
+            cout << DIM << "(Type 'back' at any prompt to return)\n\n" << RST;
             string name, card;
             int fees;
             if (!readLineOrBack("Name: ", name)) continue;
@@ -126,10 +122,11 @@ int main() {
 
             lib.addPatron(Patron(name, card, fees));
             cout << GREEN << "Patron added.\n" << RST;
-            pauseKey();
+            if (!pausePrevQuit()) break;
         } else if (choice == 4) {
             int pIdx = pickPatron(lib, "CHECK OUT: SELECT PATRON");
-            if (pIdx == -1) continue;
+            if (pIdx == NAV_QUIT) break;
+            if (pIdx == NAV_PREV) continue;
 
             const vector<Book>& allBooks = lib.getBooks();
             vector<Book> availBooks;
@@ -143,11 +140,13 @@ int main() {
             if (availLabels.empty()) {
                 cls();
                 cout << YELLOW << "No available books to check out.\n" << RST;
-                pauseKey();
+                if (!pausePrevQuit()) break;
                 continue;
             }
 
-            vector<int> picks = selectMultiple("SELECT BOOK(S) TO CHECK OUT", availLabels);
+            bool quitProg = false;
+            vector<int> picks = selectMultiple("SELECT BOOK(S) TO CHECK OUT", availLabels, quitProg);
+            if (quitProg) break;
             if (picks.empty()) continue;
 
             cls();
@@ -159,10 +158,11 @@ int main() {
             for (int i = 0; i < (int)picks.size(); i++) {
                 lib.checkOut(availBooks[picks[i]], chosenPatron, d);
             }
-            pauseKey();
+            if (!pausePrevQuit()) break;
         } else if (choice == 5) {
             int pIdx = pickPatron(lib, "RETURN: SELECT PATRON");
-            if (pIdx == -1) continue;
+            if (pIdx == NAV_QUIT) break;
+            if (pIdx == NAV_PREV) continue;
 
             const vector<Book>& allBooks = lib.getBooks();
             vector<Book> outBooks;
@@ -176,11 +176,13 @@ int main() {
             if (outLabels.empty()) {
                 cls();
                 cout << YELLOW << "No checked-out books to return.\n" << RST;
-                pauseKey();
+                if (!pausePrevQuit()) break;
                 continue;
             }
 
-            vector<int> picks = selectMultiple("SELECT BOOK(S) TO RETURN", outLabels);
+            bool quitProg = false;
+            vector<int> picks = selectMultiple("SELECT BOOK(S) TO RETURN", outLabels, quitProg);
+            if (quitProg) break;
             if (picks.empty()) continue;
 
             cls();
@@ -192,10 +194,11 @@ int main() {
             for (int i = 0; i < (int)picks.size(); i++) {
                 lib.checkIn(outBooks[picks[i]], chosenPatron, d);
             }
-            pauseKey();
+            if (!pausePrevQuit()) break;
         } else if (choice == 6) {
             int pIdx = pickPatron(lib, "UPDATE FEES: SELECT PATRON");
-            if (pIdx == -1) continue;
+            if (pIdx == NAV_QUIT) break;
+            if (pIdx == NAV_PREV) continue;
 
             cls();
             Patron p = lib.getPatrons()[pIdx];
@@ -208,7 +211,7 @@ int main() {
                 cout << GREEN << "Fees updated.\n" << RST;
             else
                 cout << RED << "Patron not found.\n" << RST;
-            pauseKey();
+            if (!pausePrevQuit()) break;
         } else if (choice == 7) {
             cout << CYAN << BOLD << "=== PATRONS WHO OWE FEES ===\n\n" << RST;
             vector<string> owed = lib.patronsWithFees();
@@ -218,11 +221,11 @@ int main() {
                 for (int i = 0; i < (int)owed.size(); i++)
                     cout << RED << "- " << owed[i] << RST << "\n";
             }
-            pauseKey();
+            if (!pausePrevQuit()) break;
         } else if (choice == 8) {
             cout << CYAN << BOLD << "=== TRANSACTION HISTORY ===\n\n" << RST;
             lib.listTransactions();
-            pauseKey();
+            if (!pausePrevQuit()) break;
         }
     }
 

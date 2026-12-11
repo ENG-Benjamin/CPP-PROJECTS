@@ -5,17 +5,25 @@
 #include <string>
 #include <vector>
 
-// Displays an arrow-navigated colored menu and returns the selected index (or -1 on quit)
-int showMenu(const string& title, const vector<string>& items);
+// Return codes for navigation
+const int NAV_PREV = -1;
+const int NAV_QUIT = -2;
 
-// Displays a multi-select checklist (Space to toggle, Enter to confirm, Back option at bottom)
-// Returns selected indices, or empty vector if Back/Quit is chosen.
-vector<int> selectMultiple(const string& title, const vector<string>& items);
+// Displays an arrow-navigated colored menu.
+// If showPrevQuit is true, bottom row has [ PREVIOUS ] and [ QUIT ] buttons.
+// Returns selected index (0..n-1), NAV_PREV, or NAV_QUIT.
+int showMenu(const string& title, const vector<string>& items, bool showPrevQuit = true);
 
-// Displays only book titles in a colored border; pressing Enter drops down book details
-void browseBooks(const Library& lib);
+// Displays a multi-select checklist (Space to toggle) with [ CONFIRM ], [ PREVIOUS ], [ QUIT ].
+// Sets quitProgram = true if QUIT was chosen. Returns empty vector on PREVIOUS or QUIT.
+vector<int> selectMultiple(const string& title, const vector<string>& items, bool& quitProgram);
 
-// Waits for Enter/Space/Q before returning to the menu
-void pauseKey();
+// Displays only book titles in a colored border; Enter toggles details; bottom has [ PREVIOUS ] [ QUIT ].
+// Returns false if QUIT was chosen, true if PREVIOUS was chosen.
+bool browseBooks(const Library& lib);
+
+// Shows [ PREVIOUS ]  [ QUIT ] buttons at the bottom of a screen.
+// Returns true for PREVIOUS, false for QUIT.
+bool pausePrevQuit();
 
 #endif // UI_H

@@ -8,9 +8,23 @@ static string genreName(Genre g) {
     return names[g];
 }
 
-int showMenu(const string& title, const vector<string>& items) {
+// Renders two side-by-side buttons: [ PREVIOUS ] and [ QUIT ]
+// activeBtn: 0 = PREVIOUS, 1 = QUIT, -1 = neither highlighted
+static void drawPrevQuitButtons(int activeBtn) {
+    cout << "  ";
+    if (activeBtn == 0) cout << BG_GREEN << BOLD << " [ PREVIOUS ] " << RST;
+    else                cout << DIM << " [ PREVIOUS ] " << RST;
+    cout << "   ";
+    if (activeBtn == 1) cout << "\033[41;97m" << BOLD << " [ QUIT ] " << RST;
+    else                cout << DIM << " [ QUIT ] " << RST;
+    cout << "\n";
+}
+
+int showMenu(const string& title, const vector<string>& items, bool showPrevQuit) {
     int idx = 0;
     int n = (int)items.size();
+    int totalRows = showPrevQuit ? (n + 1) : n;
+    int bottomBtn = 0; // 0 = PREVIOUS, 1 = QUIT
 
     while (true) {
         cls();
@@ -29,21 +43,37 @@ int showMenu(const string& title, const vector<string>& items) {
             }
         }
 
-        cout << DIM << "\n  Up/Down: Move | Enter/Space: Select | Q: Back/Exit\n" << RST << flush;
+        if (showPrevQuit) {
+            cout << "\n";
+            drawPrevQuitButtons(idx == n ? bottomBtn : -1);
+            cout << DIM << "\n  Up/Down/Left/Right: Move | Enter/Space: Select | Q: Quit\n" << RST << flush;
+        } else {
+            cout << DIM << "\n  Up/Down: Move | Enter/Space: Select | Q: Quit\n" << RST << flush;
+        }
 
         Key k = getInstantKey();
-        if (k == K_UP)        idx = (idx - 1 + n) % n;
-        else if (k == K_DOWN) idx = (idx + 1) % n;
-        else if (k == K_SELECT || k == K_SPACE) return idx;
-        else if (k == K_QUIT)   return -1;
+        if (k == K_UP)        idx = (idx - 1 + totalRows) % totalRows;
+        else if (k == K_DOWN) idx = (idx + 1) % totalRows;
+        else if (showPrevQuit && idx == n && (k == K_LEFT || k == K_RIGHT)) {
+            bottomBtn = 1 - bottomBtn;
+        } else if (k == K_SELECT || k == K_SPACE) {
+            if (showPrevQuit && idx == n) {
+                return (bottomBtn == 0) ? NAV_PREV : NAV_QUIT;
+            }
+            return idx;
+        } else if (k == K_QUIT) {
+            return NAV_QUIT;
+        }
     }
 }
 
-vector<int> selectMultiple(const string& title, const vector<string>& items) {
+vector<int> selectMultiple(const string& title, const vector<string>& items, bool& quitProgram) {
+    quitProgram = false;
     int n = (int)items.size();
     vector<bool> checked(n, false);
     int idx = 0;
-    int totalRows = n + 2; // items + Confirm + Back
+    int totalRows = n + 2; // items + Confirm row + Prev/Quit row
+    int bottomBtn = 0;     // 0 = PREVIOUS, 1 = QUIT
 
     while (true) {
         cls();
@@ -64,20 +94,18 @@ vector<int> selectMultiple(const string& title, const vector<string>& items) {
         }
 
         cout << "\n";
-        // Confirm row (index n)
-        if (idx == n) cout << "  " << BG_GREEN << BOLD << " [ Confirm Selection ] " << RST << "\n";
-        else          cout << "   " << GREEN << "[ Confirm Selection ]" << RST << "\n";
+        if (idx == n) cout << "  " << BG_GREEN << BOLD << " [ CONFIRM SELECTION ] " << RST << "\n\n";
+        else          cout << "   " << GREEN << "[ CONFIRM SELECTION ]" << RST << "\n\n";
 
-        // Back row (index n + 1)
-        if (idx == n + 1) cout << "  " << BG_CYAN << BOLD << " [ Back ] " << RST << "\n";
-        else              cout << "   " << YELLOW << "[ Back ]" << RST << "\n";
-
-        cout << DIM << "\n  Up/Down: Move | Space: Toggle | Enter: Select/Confirm | Q: Back\n" << RST << flush;
+        drawPrevQuitButtons(idx == n + 1 ? bottomBtn : -1);
+        cout << DIM << "\n  Up/Down/Left/Right: Move | Space: Toggle | Enter: Select | Q: Quit\n" << RST << flush;
 
         Key k = getInstantKey();
         if (k == K_UP)        idx = (idx - 1 + totalRows) % totalRows;
         else if (k == K_DOWN) idx = (idx + 1) % totalRows;
-        else if (k == K_SPACE) {
+        else if (idx == n + 1 && (k == K_LEFT || k == K_RIGHT)) {
+            bottomBtn = 1 - bottomBtn;
+        } else if (k == K_SPACE) {
             if (idx < n) checked[idx] = !checked[idx];
         } else if (k == K_SELECT) {
             if (idx < n) {
@@ -88,32 +116,34 @@ vector<int> selectMultiple(const string& title, const vector<string>& items) {
                     if (checked[i]) selected.push_back(i);
                 return selected;
             } else {
+                if (bottomBtn == 1) quitProgram = true;
                 return {};
             }
         } else if (k == K_QUIT) {
+            quitProgram = true;
             return {};
         }
     }
 }
 
-void browseBooks(const Library& lib) {
+bool browseBooks(const Library& lib) {
     const vector<Book>& books = lib.getBooks();
     if (books.empty()) {
         cls();
         cout << YELLOW << "No books in library.\n" << RST;
-        pauseKey();
-        return;
+        return pausePrevQuit();
     }
 
     int idx = 0;
     int expanded = -1;
     int n = (int)books.size();
-    int totalRows = n + 1; // books + Back
+    int totalRows = n + 1; // books + Prev/Quit bottom bar
+    int bottomBtn = 0;     // 0 = PREVIOUS, 1 = QUIT
 
     while (true) {
         cls();
         cout << CYAN << BOLD << "  === LIBRARY BOOKS ===\n" << RST;
-        cout << DIM << "  Up/Down: Move | Enter: Toggle Details | Q: Back\n\n" << RST;
+        cout << DIM << "  Up/Down/Left/Right: Move | Enter: Toggle/Select | Q: Quit\n\n" << RST;
         cout << CYAN << "  ┌────────────────────────────────────────────┐\n" << RST;
 
         for (int i = 0; i < n; i++) {
@@ -142,26 +172,43 @@ void browseBooks(const Library& lib) {
         }
 
         cout << CYAN << "  └────────────────────────────────────────────┘\n\n" << RST;
-        if (idx == n) cout << "  " << BG_CYAN << BOLD << " [ Back ] " << RST << "\n";
-        else          cout << "   " << YELLOW << "[ Back ]" << RST << "\n";
+        drawPrevQuitButtons(idx == n ? bottomBtn : -1);
         cout << flush;
 
         Key k = getInstantKey();
         if (k == K_UP)        idx = (idx - 1 + totalRows) % totalRows;
         else if (k == K_DOWN) idx = (idx + 1) % totalRows;
-        else if (k == K_SELECT || k == K_SPACE) {
-            if (idx == n) return;
+        else if (idx == n && (k == K_LEFT || k == K_RIGHT)) {
+            bottomBtn = 1 - bottomBtn;
+        } else if (k == K_SELECT || k == K_SPACE) {
+            if (idx == n) return (bottomBtn == 0);
             expanded = (expanded == idx) ? -1 : idx;
         } else if (k == K_QUIT) {
-            return;
+            return false;
         }
     }
 }
 
-void pauseKey() {
-    cout << DIM << "\nPress Enter, Space, or Q to go back..." << RST << flush;
+bool pausePrevQuit() {
+    int btn = 0; // 0 = PREVIOUS, 1 = QUIT
+    cout << "\n";
     while (true) {
+        cout << "\r";
+        drawPrevQuitButtons(btn);
+        cout << DIM << "  Left/Right: Switch | Enter: Confirm" << RST << "\r" << flush;
+
         Key k = getInstantKey();
-        if (k == K_SELECT || k == K_SPACE || k == K_QUIT) break;
+        if (k == K_LEFT || k == K_RIGHT || k == K_UP || k == K_DOWN) {
+            btn = 1 - btn;
+            cout << "\033[1A\r";
+        } else if (k == K_SELECT || k == K_SPACE) {
+            cout << "\n";
+            return (btn == 0);
+        } else if (k == K_QUIT) {
+            cout << "\n";
+            return false;
+        } else {
+            cout << "\033[1A\r";
+        }
     }
 }

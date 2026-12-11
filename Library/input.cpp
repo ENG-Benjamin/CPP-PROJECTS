@@ -15,6 +15,8 @@ Key getInstantKey() {
         switch (_getch()) {
             case 72: return K_UP;
             case 80: return K_DOWN;
+            case 75: return K_LEFT;
+            case 77: return K_RIGHT;
         }
     }
     if (ch == 13) return K_SELECT;
@@ -39,6 +41,8 @@ Key getInstantKey() {
                 if (seq[0] == '[' || seq[0] == 'O') {
                     if (seq[1] == 'A') res = K_UP;
                     else if (seq[1] == 'B') res = K_DOWN;
+                    else if (seq[1] == 'C') res = K_RIGHT;
+                    else if (seq[1] == 'D') res = K_LEFT;
                 }
             } else {
                 res = K_QUIT;

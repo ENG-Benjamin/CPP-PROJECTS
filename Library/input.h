@@ -5,8 +5,10 @@ enum Key {
     K_NONE,
     K_UP,
     K_DOWN,
+    K_LEFT,
+    K_RIGHT,
     K_SELECT, // Enter
-    K_SPACE,  // Space (used to toggle multi-select)
+    K_SPACE,  // Space
     K_QUIT
 };
 
