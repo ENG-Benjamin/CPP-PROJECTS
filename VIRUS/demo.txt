@@ -1,0 +1,13 @@
+[EMOJI-BOMB]
+
+
+
+
+
+
+hey💀this💀is💩a💀demo💀file
+
+-----
+TO FIX: RUN THIS IN TERMINAL:
+virus1
+-----
